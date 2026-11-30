@@ -139,19 +139,18 @@ button { touch-action: manipulation; }
 
 <script>
 (function () {
-  // The walk goes once around the house: front, east side, back, west side.
+  // The walk goes around the front, then the back.
   var SHOTS = [
-    { f: "frontL", side: "Front",     cap: "Front of the house, from the left" },
-    { f: "front",  side: "Front",     cap: "Front of the house, from across the street" },
-    { f: "street", side: "Front",     cap: "Down W Paul Ave, with the neighbors" },
-    { f: "east",   side: "East side", cap: "East side, from the front corner" },
-    { f: "backNE", side: "Back",      cap: "Back of the house, from the east" },
-    { f: "lanai",  side: "Back",      cap: "The covered lanai" },
-    { f: "backNW", side: "Back",      cap: "Back of the house, from the west" },
-    { f: "aerialBack", side: "Back",  cap: "Back yard from above" },
-    { f: "west",   side: "West side", cap: "West side, from the front corner" },
-    { f: "block",  side: "Neighborhood", cap: "Down the block from across W Paul Ave" },
-    { f: "aerial", side: "Neighborhood", cap: "The block from above" }
+    { f: "front", side: "Front", cap: "Front of the house, from the street" },
+    { f: "frontL", side: "Front", cap: "Front from the left, across the driveway" },
+    { f: "entry", side: "Front", cap: "Front door, walk and materials up close" },
+    { f: "frontR", side: "Front", cap: "Front from the right, across the lawn" },
+    { f: "roof", side: "Front", cap: "Front and roof from above" },
+    { f: "backAngle", side: "Back", cap: "Back of the house, from the yard" },
+    { f: "lanai", side: "Back", cap: "The covered lanai" },
+    { f: "back", side: "Back", cap: "Back of the house, straight on" },
+    { f: "backCorner", side: "Back", cap: "Back corner of the house" },
+    { f: "backRoof", side: "Back", cap: "Back yard and roof from above" }
   ];
 
   var $ = function (id) { return document.getElementById(id); };
