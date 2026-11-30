@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3308 W Paul Ave - Spin Around</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: #0e0f10; color: #f2f2f0; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  #stage { height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; }
+  .bar { padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  #name b { font-size: 16px; } #name span { display: block; font-size: 13px; color: #b9b9b4; margin-top: 2px; }
+  a.link { color: #f2f2f0; font-size: 14px; text-decoration: none; border: 1px solid #3a3c3e; border-radius: 999px; padding: 8px 14px; white-space: nowrap; }
+  a.link:hover { background: #1c1e20; }
+  #frame { position: relative; min-height: 0; overflow: hidden; background: #000; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  #frame.drag { cursor: grabbing; }
+  #frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; -webkit-user-drag: none; }
+  #load { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.55); font-size: 15px; }
+  #load.done { display: none; }
+  #controls { padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); display: grid; gap: 8px; }
+  #row { display: flex; align-items: center; gap: 12px; }
+  #side { min-width: 86px; font-size: 14px; font-weight: 600; }
+  input[type=range] { flex: 1; height: 34px; margin: 0; accent-color: #e9e6df; }
+  #tip { font-size: 13px; color: #b9b9b4; text-align: center; }
+  button.nudge { background: #1c1e20; color: #f2f2f0; border: 1px solid #3a3c3e; border-radius: 999px; width: 40px; height: 40px; font-size: 18px; cursor: pointer; }
+  button.nudge:hover { background: #26292b; }
+  :focus-visible { outline: 2px solid #9fc2ff; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bar">
+    <div id="name"><b>3308 W Paul Ave</b><span>Spin around the house</span></div>
+    <a class="link" href="../">Back to the photos</a>
+  </div>
+  <div id="frame" aria-label="View of the house; drag or scroll to turn it">
+    <img id="view" alt="The house seen from the current angle">
+    <div id="load">Loading the views…</div>
+  </div>
+  <div id="controls">
+    <div id="row">
+      <span id="side">Front</span>
+      <button class="nudge" id="left" type="button" aria-label="Turn left">&#8249;</button>
+      <input id="wheel" type="range" min="0" max="23" step="1" value="0" aria-label="Turn around the house">
+      <button class="nudge" id="right" type="button" aria-label="Turn right">&#8250;</button>
+    </div>
+    <div id="tip"></div>
+  </div>
+</div>
+<script>
+(function () {
+  var N = 24, PREFIX = "frames/b_", EXT = ".jpg";
+  var $ = function (id) { return document.getElementById(id); };
+  var frame = $("frame"), view = $("view"), wheel = $("wheel"), side = $("side"), load = $("load"), tip = $("tip");
+  var touchy = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+  tip.textContent = touchy ? "Slide the bar or swipe the picture sideways to walk around the house."
+                           : "Scroll the mouse wheel, drag the picture, or slide the bar to walk around the house.";
+  function pad(i) { return (i < 10 ? "0" : "") + i; }
+  var imgs = [], ready = 0, at = -1;
+  // frame 0 looks at the front from the street; the camera then circles the house
+  function sideName(i) {
+    var d = (i / N) * 360;
+    if (d < 30 || d >= 330) return "Front";
+    if (d < 60) return "Front corner";
+    if (d < 120) return "Side";
+    if (d < 150) return "Back corner";
+    if (d < 210) return "Back";
+    if (d < 240) return "Back corner";
+    if (d < 300) return "Side";
+    return "Front corner";
+  }
+  function show(i) {
+    i = ((Math.round(i) % N) + N) % N;
+    if (i === at) return;
+    at = i; view.src = imgs[i].src; wheel.value = i; side.textContent = sideName(i);
+    wheel.setAttribute("aria-valuetext", sideName(i) + ", view " + (i + 1) + " of " + N);
+  }
+  for (var i = 0; i < N; i++) (function (i) {
+    var im = new Image();
+    im.onload = im.onerror = function () { ready++; if (i === 0) show(0); if (ready === N) load.classList.add("done"); else load.textContent = "Loading the views… " + ready + " / " + N; };
+    im.src = PREFIX + pad(i) + EXT; imgs.push(im);
+  })(i);
+  wheel.max = N - 1;
+  wheel.addEventListener("input", function () { show(+wheel.value); });
+  $("left").addEventListener("click", function () { show(at - 1); });
+  $("right").addEventListener("click", function () { show(at + 1); });
+  document.addEventListener("keydown", function (e) {
+    if (e.target === wheel) return;
+    if (e.key === "ArrowRight") show(at + 1); else if (e.key === "ArrowLeft") show(at - 1);
+  });
+  // mouse wheel / trackpad: collect movement, step one view per ~60 px
+  var acc = 0;
+  frame.addEventListener("wheel", function (e) {
+    e.preventDefault();
+    acc += (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * (e.deltaMode === 1 ? 30 : 1);
+    var steps = (acc / 60) | 0;
+    if (steps) { acc -= steps * 60; show(at + steps); }
+  }, { passive: false });
+  // drag / swipe sideways
+  var down = false, x0 = 0, base = 0;
+  frame.addEventListener("pointerdown", function (e) { down = true; x0 = e.clientX; base = at; frame.classList.add("drag"); try { frame.setPointerCapture(e.pointerId); } catch (_) {} });
+  frame.addEventListener("pointermove", function (e) {
+    if (!down) return;
+    var per = Math.max(14, frame.clientWidth / (N * 1.2));
+    show(base - Math.round((e.clientX - x0) / per));
+  });
+  function up() { down = false; frame.classList.remove("drag"); }
+  frame.addEventListener("pointerup", up); frame.addEventListener("pointercancel", up);
+})();
+</script>
+</body>
+</html>
