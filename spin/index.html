@@ -42,7 +42,7 @@
     <div id="row">
       <span id="side">Front</span>
       <button class="nudge" id="left" type="button" aria-label="Turn left">&#8249;</button>
-      <input id="wheel" type="range" min="0" max="23" step="1" value="0" aria-label="Turn around the house">
+      <input id="wheel" type="range" min="0" max="15" step="1" value="0" aria-label="Turn around the house">
       <button class="nudge" id="right" type="button" aria-label="Turn right">&#8250;</button>
     </div>
     <div id="tip"></div>
@@ -50,7 +50,7 @@
 </div>
 <script>
 (function () {
-  var N = 24, PREFIX = "frames/b_", EXT = ".jpg";
+  var N = 16, PREFIX = "frames/r_", EXT = ".jpg";
   var $ = function (id) { return document.getElementById(id); };
   var frame = $("frame"), view = $("view"), wheel = $("wheel"), side = $("side"), load = $("load"), tip = $("tip");
   var touchy = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
